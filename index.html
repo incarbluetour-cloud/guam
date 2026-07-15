@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인카블루투어 · 괌 여행 가이드</title>
+<!-- ⭐ 깃허브 페이지 업로드용 · 실시간 시계/날씨/환율 작동 -->
+<style>
+/* ============================================================
+   인카블루투어 · 괌 여행 가이드 v2 (Eoding CMS 호환)
+   - 클래스 접두사 gm- (CMS 충돌 방지)
+   - 탭(일정 · 준비사항): CSS 라디오 :checked 방식 (JS 불필요)
+   - 시계: JS 동작 시 실시간, JS 제거 환경(어딩)에서는 시차 안내 표시
+   - 브랜드 네이비 #27398C / 골드 #C9A227 / 라군 터콰이즈 #10A8B8
+   ============================================================ */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+.gm-wrap{
+  --gm-navy:#27398C;
+  --gm-navy-deep:#1B2A6B;
+  --gm-lagoon:#10A8B8;
+  --gm-lagoon-soft:#E4F6F8;
+  --gm-gold:#C9A227;
+  --gm-sand:#FBF7EF;
+  --gm-ink:#20242E;
+  --gm-gray:#6B7280;
+  --gm-line:#E5E7EB;
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Malgun Gothic',sans-serif;
+  color:var(--gm-ink);
+  line-height:1.65;
+  font-size:16px;
+  word-break:keep-all;
+  background:#fff;
+}
+.gm-wrap *{box-sizing:border-box;margin:0;padding:0;}
+.gm-wrap img{max-width:100%;display:block;}
+.gm-wrap a{text-decoration:none;color:inherit;}
+.gm-wrap ul{list-style:none;}
+
+/* ---------- 풀블리드 (어딩 표준) ---------- */
+.gm-bleed{width:100vw;margin-left:calc(50% - 50vw);}
+
+/* ---------- 히어로 ---------- */
+/* 배경사진: Unsplash 괌 비치 (무료 라이선스 · 상업 이용 가능 · 출처표기 불필요)
+   다른 사진으로 바꾸려면 아래 url(...) 주소만 교체하세요.
+   ▸ 대체 후보 1(괌 투몬 바다): https://images.unsplash.com/photo-1600576933158-34def7f3854f?auto=format&fit=crop&w=1800&q=70
+   ▸ 대체 후보 2(괌 비치·야자수): https://images.unsplash.com/photo-1602328142707-12b9c0476d59?auto=format&fit=crop&w=1800&q=70
+   사진 로딩에 실패해도 네이비 그라데이션이 자동으로 표시됩니다. */
+.gm-hero{
+  position:relative;
+  background:
+    linear-gradient(165deg,rgba(20,31,84,.82) 0%,rgba(31,45,110,.62) 45%,rgba(10,120,138,.55) 100%),
+    url('https://images.unsplash.com/photo-1674402644517-b2afaf473f0f?auto=format&fit=crop&w=1800&q=70') center 42%/cover no-repeat,
+    linear-gradient(160deg,var(--gm-navy-deep) 0%,var(--gm-navy) 45%,var(--gm-lagoon) 130%);
+  color:#fff;
+  text-align:center;
+  padding:80px 24px 110px;
+  overflow:hidden;
+}
+.gm-hero-title,.gm-hero-sub,.gm-hero-eyebrow,.gm-hero-date{
+  text-shadow:0 2px 14px rgba(10,18,55,.45);
+}
+.gm-hero::after{
+  content:'';
+  position:absolute;left:0;right:0;bottom:-1px;height:46px;
+  background:#fff;
+  clip-path:ellipse(75% 100% at 50% 100%);
+}
+.gm-hero-eyebrow{
+  display:inline-block;
+  font-size:13px;font-weight:600;letter-spacing:.35em;
+  color:rgba(255,255,255,.85);
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;
+  padding:7px 20px 7px 22px;
+  margin-bottom:26px;
+}
+.gm-hero-title{
+  font-size:clamp(56px,10vw,92px);
+  font-weight:800;
+  letter-spacing:.14em;
+  line-height:1.05;
+  margin-bottom:12px;
+}
+.gm-hero-title .gm-star{color:var(--gm-gold);font-size:.5em;vertical-align:.55em;}
+.gm-hero-sub{font-size:clamp(15px,2.6vw,19px);font-weight:400;color:rgba(255,255,255,.92);}
+.gm-hero-sub b{font-weight:700;color:#fff;}
+.gm-hero-date{
+  display:inline-block;margin-top:18px;
+  background:rgba(16,26,74,.45);border:1px solid rgba(255,255,255,.4);
+  border-radius:999px;padding:8px 22px;
+  font-size:14.5px;font-weight:600;letter-spacing:.03em;
+  backdrop-filter:blur(3px);
+}
+
+/* ---------- 인포바 (시계 + 환율/날씨 링크) ---------- */
+.gm-infobar{
+  max-width:900px;margin:-58px auto 0;padding:0 20px;
+  position:relative;z-index:2;
+}
+.gm-clocks{
+  display:flex;align-items:stretch;gap:0;
+  background:#fff;border:1px solid var(--gm-line);border-radius:18px;
+  box-shadow:0 10px 28px rgba(27,42,107,.12);
+  overflow:hidden;
+}
+.gm-clock{flex:1;text-align:center;padding:20px 10px 18px;}
+.gm-clock-city{display:block;font-size:12.5px;font-weight:700;letter-spacing:.12em;color:var(--gm-gray);margin-bottom:4px;}
+.gm-clock-time{display:block;font-size:clamp(24px,5vw,32px);font-weight:800;color:var(--gm-navy);font-variant-numeric:tabular-nums;line-height:1.15;}
+.gm-clock-sub{display:block;font-size:12px;color:var(--gm-gray);margin-top:3px;}
+.gm-clock-mid{
+  flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:0 14px;background:var(--gm-lagoon-soft);
+  font-size:12px;font-weight:700;color:#0B7681;line-height:1.5;text-align:center;
+}
+.gm-clock-mid b{font-size:15px;}
+.gm-live{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.gm-live-card{
+  display:flex;align-items:center;gap:12px;
+  background:#fff;border:1px solid var(--gm-line);border-radius:16px;
+  padding:14px 16px;
+  box-shadow:0 4px 14px rgba(27,42,107,.10);
+}
+.gm-live-card:hover{border-color:var(--gm-lagoon);}
+.gm-live-ico{font-size:30px;line-height:1;flex:0 0 auto;}
+.gm-live-main{display:block;font-size:16.5px;font-weight:800;color:var(--gm-navy);line-height:1.3;font-variant-numeric:tabular-nums;}
+.gm-live-sub{display:block;font-size:12px;color:var(--gm-gray);margin-top:2px;}
+
+/* ---------- 공통 섹션 ---------- */
+.gm-sec{max-width:900px;margin:0 auto;padding:56px 20px 0;}
+.gm-sec-title{
+  font-size:clamp(22px,4vw,27px);font-weight:800;color:var(--gm-navy);
+  display:flex;align-items:center;gap:12px;margin-bottom:26px;
+}
+.gm-sec-title::after{content:'';flex:1;height:1px;background:var(--gm-line);}
+
+/* ---------- 여행 개요 ---------- */
+.gm-ov{display:grid;gap:12px;}
+.gm-ov-item{
+  display:flex;gap:16px;align-items:flex-start;
+  background:var(--gm-sand);border-radius:14px;padding:18px 20px;
+}
+.gm-ov-ico{font-size:22px;line-height:1.4;}
+.gm-ov-item h4{font-size:13.5px;font-weight:700;color:var(--gm-gold);letter-spacing:.06em;margin-bottom:3px;}
+.gm-ov-item p{font-size:16px;font-weight:600;}
+.gm-ov-item small{display:block;font-size:13px;font-weight:400;color:var(--gm-gray);margin-top:4px;}
+.gm-ov-map{
+  display:inline-block;margin-left:8px;font-size:13px;font-weight:600;
+  color:var(--gm-lagoon);border-bottom:1px solid currentColor;white-space:nowrap;
+}
+
+/* ---------- 항공편 카드 ---------- */
+.gm-flight{
+  background:linear-gradient(135deg,var(--gm-navy-deep),var(--gm-navy));
+  color:#fff;border-radius:18px;padding:28px 26px;margin-top:18px;
+}
+.gm-flight-head{font-size:16px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.gm-flight-rows{display:grid;gap:12px;}
+.gm-flight-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;padding:18px 20px;
+}
+.gm-f-label{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--gm-gold);margin-bottom:6px;}
+.gm-f-port{font-size:24px;font-weight:800;letter-spacing:.04em;}
+.gm-f-time{font-size:15px;font-weight:500;color:rgba(255,255,255,.85);}
+.gm-f-mid{text-align:center;flex:1;}
+.gm-f-no{font-size:14px;font-weight:700;letter-spacing:.06em;}
+.gm-f-line{height:1px;background:rgba(255,255,255,.35);margin:8px 10px;position:relative;}
+.gm-f-line::after{content:'✈';position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:13px;}
+.gm-f-note{font-size:12px;color:rgba(255,255,255,.7);}
+.gm-flight-foot{margin-top:16px;font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.7;}
+.gm-flight-foot b{color:#fff;}
+
+/* ---------- 하이라이트 배너 ---------- */
+.gm-banner{
+  margin-top:20px;border-radius:14px;padding:18px 22px;
+  background:var(--gm-lagoon-soft);border:1px solid #BEE7EC;
+  font-size:15px;font-weight:600;color:#0B7681;text-align:center;line-height:1.7;
+}
+.gm-banner b{color:#075E67;}
+
+/* ---------- 탭 공통 (CSS 라디오) ---------- */
+.gm-days input[type=radio],
+.gm-prep input[type=radio]{position:absolute;opacity:0;pointer-events:none;}
+.gm-tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px;}
+.gm-tabbar label{
+  display:block;text-align:center;cursor:pointer;
+  border:1.5px solid var(--gm-line);border-radius:12px;
+  padding:13px 4px;background:#fff;
+  font-size:14px;font-weight:700;color:var(--gm-gray);
+  line-height:1.35;
+}
+.gm-tabbar label em{display:block;font-style:normal;font-size:12px;font-weight:500;}
+.gm-tab-hint{text-align:center;font-size:13px;color:var(--gm-gray);margin:10px 0 18px;}
+.gm-panel{display:none;}
+
+/* 일정 탭 */
+#gm-d1:checked ~ .gm-tabbar label[for=gm-d1],
+#gm-d2:checked ~ .gm-tabbar label[for=gm-d2],
+#gm-d3:checked ~ .gm-tabbar label[for=gm-d3],
+#gm-d4:checked ~ .gm-tabbar label[for=gm-d4],
+#gm-d5:checked ~ .gm-tabbar label[for=gm-d5],
+#gm-d6:checked ~ .gm-tabbar label[for=gm-d6],
+#gm-d7:checked ~ .gm-tabbar label[for=gm-d7]{
+  background:var(--gm-navy);border-color:var(--gm-navy);color:#fff;
+  box-shadow:0 6px 16px rgba(39,57,140,.22);
+}
+#gm-d1:checked ~ .gm-p1,
+#gm-d2:checked ~ .gm-p2,
+#gm-d3:checked ~ .gm-p3,
+#gm-d4:checked ~ .gm-p4,
+#gm-d5:checked ~ .gm-p5,
+#gm-d6:checked ~ .gm-p6,
+#gm-d7:checked ~ .gm-p7{display:block;}
+
+/* 준비사항 탭 (라군 색으로 구분) */
+#gm-t1:checked ~ .gm-tabbar label[for=gm-t1],
+#gm-t2:checked ~ .gm-tabbar label[for=gm-t2],
+#gm-t3:checked ~ .gm-tabbar label[for=gm-t3],
+#gm-t4:checked ~ .gm-tabbar label[for=gm-t4]{
+  background:var(--gm-lagoon);border-color:var(--gm-lagoon);color:#fff;
+  box-shadow:0 6px 16px rgba(16,168,184,.25);
+}
+#gm-t1:checked ~ .gm-q1,
+#gm-t2:checked ~ .gm-q2,
+#gm-t3:checked ~ .gm-q3,
+#gm-t4:checked ~ .gm-q4{display:block;}
+
+/* 추천 스팟 탭 (골드 색으로 구분) */
+.gm-spot-tabs input[type=radio]{position:absolute;opacity:0;pointer-events:none;}
+.gm-spot-tabs .gm-tabbar{grid-template-columns:repeat(3,1fr);}
+#gm-s1:checked ~ .gm-tabbar label[for=gm-s1],
+#gm-s2:checked ~ .gm-tabbar label[for=gm-s2],
+#gm-s3:checked ~ .gm-tabbar label[for=gm-s3]{
+  background:var(--gm-gold);border-color:var(--gm-gold);color:#fff;
+  box-shadow:0 6px 16px rgba(201,162,39,.28);
+}
+#gm-s1:checked ~ .gm-sp1,
+#gm-s2:checked ~ .gm-sp2,
+#gm-s3:checked ~ .gm-sp3{display:block;}
+
+/* 선택관광 아이템 */
+.gm-opt-banner{
+  margin-bottom:14px;border-radius:14px;padding:16px 20px;
+  background:var(--gm-sand);border:1px solid #EADFC2;
+  font-size:14px;font-weight:600;color:#7A6A33;text-align:center;line-height:1.7;
+}
+.gm-opt-banner b{color:#9C7E14;}
+.gm-opts{display:grid;gap:12px;}
+.gm-opt{
+  position:relative;border:1px solid var(--gm-line);border-radius:16px;
+  padding:18px 20px;background:#fff;
+  box-shadow:0 4px 14px rgba(32,36,46,.04);
+}
+.gm-opt-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:5px;padding-right:86px;}
+.gm-opt-head h5{font-size:16px;font-weight:800;color:var(--gm-ink);}
+.gm-opt-head small{font-size:12.5px;font-weight:500;color:var(--gm-gray);}
+.gm-opt-badge{
+  position:absolute;top:18px;right:18px;
+  font-size:11.5px;font-weight:700;color:#9C7E14;
+  background:#FBF3DC;border:1px solid #EADFC2;border-radius:999px;
+  padding:4px 11px;white-space:nowrap;
+}
+.gm-opt p{font-size:13.5px;color:var(--gm-gray);line-height:1.65;}
+.gm-opt p b{color:var(--gm-ink);}
+
+/* ---------- 일차 패널 ---------- */
+.gm-day{
+  border:1px solid var(--gm-line);border-radius:18px;
+  padding:30px 26px;background:#fff;
+  box-shadow:0 6px 22px rgba(32,36,46,.05);
+}
+.gm-day-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:6px;}
+.gm-day-head h3{font-size:21px;font-weight:800;color:var(--gm-navy);}
+.gm-day-head span{font-size:15px;font-weight:600;color:var(--gm-lagoon);}
+.gm-meal{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px;}
+.gm-meal li{
+  font-size:13px;font-weight:600;
+  background:var(--gm-sand);border-radius:999px;padding:6px 14px;color:#7A6A33;
+}
+.gm-meal li b{color:var(--gm-gold);margin-right:4px;}
+
+/* 타임라인 */
+.gm-tl{position:relative;padding-left:86px;}
+.gm-tl::before{
+  content:'';position:absolute;left:66px;top:8px;bottom:8px;width:2px;
+  background:linear-gradient(var(--gm-lagoon),var(--gm-navy));border-radius:2px;
+}
+.gm-tl-item{position:relative;padding:0 0 24px;}
+.gm-tl-item:last-child{padding-bottom:0;}
+.gm-tl-item::before{
+  content:'';position:absolute;left:-25px;top:7px;width:12px;height:12px;
+  background:#fff;border:3px solid var(--gm-lagoon);border-radius:50%;
+}
+.gm-tl-time{
+  position:absolute;left:-86px;top:4px;width:52px;text-align:right;
+  font-size:14px;font-weight:800;color:var(--gm-navy);letter-spacing:.02em;
+}
+.gm-tl-item h5{font-size:16.5px;font-weight:700;margin-bottom:3px;}
+.gm-tl-item p{font-size:14px;color:var(--gm-gray);}
+.gm-tl-item .gm-em{color:#B4232A;font-weight:700;}
+
+/* 포함사항 그리드 */
+.gm-inc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.gm-inc li{
+  font-size:13.5px;font-weight:500;color:var(--gm-ink);
+  background:var(--gm-lagoon-soft);border-radius:10px;padding:9px 13px;
+}
+.gm-inc li::before{content:'✓ ';color:var(--gm-lagoon);font-weight:800;}
+
+/* 호텔/마감 라인 */
+.gm-hotel{
+  margin-top:24px;background:var(--gm-navy);color:#fff;border-radius:12px;
+  padding:14px 18px;font-size:15px;font-weight:700;text-align:center;
+}
+.gm-hotel small{display:block;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.75);margin-top:2px;}
+.gm-day-note{margin-top:12px;text-align:center;font-size:12.5px;color:var(--gm-gray);}
+
+/* ---------- 준비사항 카드 ---------- */
+.gm-card{
+  border:1px solid var(--gm-line);border-radius:18px;padding:28px 26px;
+  background:#fff;box-shadow:0 6px 22px rgba(32,36,46,.05);
+}
+.gm-card h4{
+  font-size:18px;font-weight:800;color:var(--gm-navy);
+  margin-bottom:16px;display:flex;align-items:center;gap:9px;
+}
+.gm-items{display:grid;gap:0;}
+.gm-item{display:flex;gap:14px;padding:13px 0;border-top:1px dashed var(--gm-line);}
+.gm-item:first-child{border-top:0;padding-top:0;}
+.gm-item-ico{font-size:20px;flex:0 0 28px;text-align:center;}
+.gm-item h6{font-size:15px;font-weight:700;margin-bottom:2px;}
+.gm-item p{font-size:14px;color:var(--gm-gray);}
+.gm-item p b{color:var(--gm-ink);}
+.gm-item p .gm-em{color:#B4232A;font-weight:700;}
+
+/* 표 */
+.gm-table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px;}
+.gm-table th,.gm-table td{border:1px solid var(--gm-line);padding:11px 13px;text-align:left;vertical-align:top;}
+.gm-table th{background:var(--gm-sand);font-weight:700;width:32%;color:var(--gm-navy);}
+.gm-table td b{color:var(--gm-ink);}
+.gm-warn{
+  margin-top:14px;background:#FDF2F2;border:1px solid #F3C8C8;border-radius:12px;
+  padding:14px 16px;font-size:13.5px;color:#8A2626;line-height:1.7;
+}
+.gm-warn b{color:#B4232A;}
+.gm-tip{
+  margin-top:14px;background:var(--gm-lagoon-soft);border:1px solid #BEE7EC;border-radius:12px;
+  padding:14px 16px;font-size:13.5px;color:#0B6E78;line-height:1.7;
+}
+.gm-tip b{color:#075E67;}
+
+/* ---------- 추천 스팟 ---------- */
+.gm-cat{
+  display:flex;align-items:center;gap:10px;
+  font-size:16.5px;font-weight:800;color:var(--gm-navy);
+  margin:30px 0 14px;
+}
+.gm-cat:first-of-type{margin-top:4px;}
+.gm-cat span{
+  font-size:12px;font-weight:700;color:#fff;background:var(--gm-lagoon);
+  border-radius:999px;padding:2px 10px;
+}
+.gm-spots{display:grid;gap:12px;}
+.gm-spot{
+  display:block;position:relative;
+  border:1px solid var(--gm-line);border-radius:16px;
+  padding:18px 20px;background:#fff;
+  box-shadow:0 4px 14px rgba(32,36,46,.04);
+}
+.gm-spot:hover{border-color:var(--gm-lagoon);}
+.gm-spot-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:5px;}
+.gm-spot-head h5{font-size:16px;font-weight:800;color:var(--gm-ink);}
+.gm-spot-head small{font-size:12.5px;font-weight:500;color:var(--gm-gray);}
+.gm-spot-map{
+  position:absolute;top:18px;right:18px;
+  font-size:12.5px;font-weight:700;color:var(--gm-lagoon);
+}
+.gm-spot p{font-size:13.5px;color:var(--gm-gray);line-height:1.65;padding-right:56px;}
+.gm-spot p b{color:var(--gm-ink);}
+
+/* ---------- 카카오 문의 + 푸터 ---------- */
+.gm-cta{
+  max-width:900px;margin:64px auto 0;padding:0 20px;text-align:center;
+}
+.gm-cta h3{font-size:clamp(19px,3.6vw,23px);font-weight:800;color:var(--gm-navy);margin-bottom:8px;}
+.gm-cta p{font-size:14.5px;color:var(--gm-gray);margin-bottom:20px;}
+.gm-kakao{
+  display:inline-flex;align-items:center;gap:10px;
+  background:#FEE500;color:#191919;
+  border-radius:14px;padding:16px 34px;
+  font-size:16.5px;font-weight:800;
+  box-shadow:0 8px 20px rgba(254,229,0,.35);
+}
+.gm-kakao:hover{filter:brightness(.96);}
+.gm-cta small{display:block;margin-top:14px;font-size:13px;color:var(--gm-gray);}
+
+.gm-footer{
+  margin-top:56px;background:var(--gm-navy-deep);color:rgba(255,255,255,.85);
+  text-align:center;padding:40px 20px 36px;font-size:13.5px;line-height:1.9;
+}
+.gm-footer b{color:#fff;font-size:15px;letter-spacing:.04em;}
+.gm-footer .gm-slogan{color:var(--gm-gold);font-weight:600;}
+.gm-copy{
+  display:block;margin-top:16px;padding-top:16px;
+  border-top:1px solid rgba(255,255,255,.15);
+  font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.03em;
+}
+
+/* ---------- 데스크톱 (≥760px) : 모바일 확대판이 아닌 그리드 레이아웃 ---------- */
+@media (min-width:760px){
+  .gm-ov{grid-template-columns:repeat(3,1fr);}
+  .gm-ov-item{flex-direction:column;gap:8px;padding:22px;}
+  .gm-flight-rows{grid-template-columns:1fr 1fr;}
+  .gm-items.gm-2col{grid-template-columns:1fr 1fr;column-gap:34px;}
+  .gm-items.gm-2col .gm-item:nth-child(2){border-top:0;padding-top:0;}
+  .gm-spots{grid-template-columns:1fr 1fr;}
+  .gm-clock-time{font-size:34px;}
+  .gm-opts{grid-template-columns:1fr 1fr;}
+}
+
+/* ---------- 모바일 (≤620px) ---------- */
+@media (max-width:620px){
+  .gm-hero{padding:60px 18px 96px;}
+  .gm-clock-mid{padding:0 10px;}
+  .gm-live-ico{font-size:25px;}
+  .gm-live-main{font-size:14.5px;}
+  .gm-live-card{padding:12px 13px;gap:9px;}
+  .gm-tabbar{grid-template-columns:repeat(2,1fr);}
+  .gm-flight-row{flex-direction:column;align-items:stretch;text-align:center;}
+  .gm-f-mid{width:100%;}
+  .gm-tl{padding-left:70px;}
+  .gm-tl::before{left:54px;}
+  .gm-tl-time{left:-70px;width:44px;font-size:13px;}
+  .gm-tl-item::before{left:-21px;}
+  .gm-inc{grid-template-columns:1fr;}
+  .gm-day,.gm-card{padding:24px 18px;}
+  .gm-spot-map{position:static;display:inline-block;margin-top:6px;}
+  .gm-spot p{padding-right:0;}
+  .gm-opt-badge{position:static;display:inline-block;margin-bottom:6px;}
+  .gm-opt-head{padding-right:0;}
+  .gm-spot-tabs .gm-tabbar{grid-template-columns:repeat(3,1fr);}
+}
+
+</style>
+</head>
+<body>
+<!-- ============================================================
+     인카블루투어 괌 여행 가이드 (어딩 CMS 호환)
+     · 탭 UI는 CSS 라디오 방식 → 어딩에서도 정상 작동
+     · 시계는 JS 동작 환경(넷리파이 등)에서 실시간 표시,
+       어딩(스크립트 제거)에서는 시차 안내가 대신 표시됩니다
+     ============================================================ -->
+<div class="gm-wrap">
+
+  <!-- 히어로 -->
+  <section class="gm-hero gm-bleed">
+    <div class="gm-hero-eyebrow">INCAR BLUE TOUR</div>
+    <h1 class="gm-hero-title">GUAM<span class="gm-star"> ✦</span></h1>
+    <p class="gm-hero-sub">별모래가 반짝이는 섬, <b>괌으로 떠나는 여러분을 환영합니다</b></p>
+    <div class="gm-hero-date">2026. 8. 27(목) — 8. 30(일) · 3박 4일</div>
+  </section>
+
+  <!-- 시계 · 날씨 · 환율
+       깃허브 버전: 하단 스크립트가 실시간으로 갱신합니다.
+       어딩 버전: 스크립트가 없어 아래 기본 문구(시차 · 링크)가 그대로 표시됩니다. -->
+  <div class="gm-infobar">
+    <div class="gm-clocks">
+      <div class="gm-clock">
+        <span class="gm-clock-city">SEOUL · 서울</span>
+        <span class="gm-clock-time" id="gm-time-kr">GMT+9</span>
+        <span class="gm-clock-sub" id="gm-date-kr">대한민국 표준시</span>
+      </div>
+      <div class="gm-clock-mid"><b>+1h</b>괌이<br>1시간 빠름</div>
+      <div class="gm-clock">
+        <span class="gm-clock-city">GUAM · 괌</span>
+        <span class="gm-clock-time" id="gm-time-gu">GMT+10</span>
+        <span class="gm-clock-sub" id="gm-date-gu">차모로 표준시</span>
+      </div>
+    </div>
+    <div class="gm-live">
+      <a class="gm-live-card" href="https://www.google.com/search?q=%EA%B4%8C%20%ED%88%AC%EB%AA%AC%20%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">
+        <span class="gm-live-ico" id="gm-wx-ico">🌤️</span>
+        <span><span class="gm-live-main" id="gm-wx-main">괌 현재 날씨</span>
+        <span class="gm-live-sub" id="gm-wx-sub">투몬 기준 · 탭하여 확인 ›</span></span>
+      </a>
+      <a class="gm-live-card" href="https://www.kebhana.com/exchange_rate/excRate.do?subMenu=1" target="_blank" rel="noopener">
+        <span class="gm-live-ico">💱</span>
+        <span><span class="gm-live-main" id="gm-fx-main">USD 환율</span>
+        <span class="gm-live-sub" id="gm-fx-sub">하나은행 실시간 환율 보기 ›</span></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 여행 개요 -->
+  <section class="gm-sec">
+    <h2 class="gm-sec-title">여행 개요</h2>
+    <div class="gm-ov">
+      <div class="gm-ov-item">
+        <div class="gm-ov-ico">📅</div>
+        <div><h4>일시</h4><p>2026년 8월 27일(목) ~ 8월 30일(일)</p><small>3박 4일 · 오전 출발 일정</small></div>
+      </div>
+      <div class="gm-ov-item">
+        <div class="gm-ov-ico">🏨</div>
+        <div><h4>숙소</h4><p>두짓타니 괌 리조트
+          <a class="gm-ov-map" href="https://www.google.com/maps/search/?api=1&query=Dusit%20Thani%20Guam%20Resort" target="_blank" rel="noopener">📍 지도 보기</a></p>
+          <small>프리미어(Premier) 객실 · 투몬 비치 중심</small></div>
+      </div>
+      <div class="gm-ov-item">
+        <div class="gm-ov-ico">🛫</div>
+        <div><h4>출발 안내</h4><p>공항 미팅 없이 개별 진행</p>
+          <small>⭐ 대한항공은 <b>인천공항 제2터미널</b>입니다! 하단 '여행 준비 필수 사항' 참고</small></div>
+      </div>
+    </div>
+
+    <!-- 항공편 -->
+    <div class="gm-flight">
+      <div class="gm-flight-head">✈️ 항공편 · 대한항공</div>
+      <div class="gm-flight-rows">
+        <div class="gm-flight-row">
+          <div><div class="gm-f-label">출국 · 8/27(목)</div><div class="gm-f-port">ICN</div><div class="gm-f-time">10:05</div></div>
+          <div class="gm-f-mid"><div class="gm-f-no">KE 0415</div><div class="gm-f-line"></div><div class="gm-f-note">약 4시간 30분</div></div>
+          <div><div class="gm-f-label">괌 도착</div><div class="gm-f-port">GUM</div><div class="gm-f-time">15:35</div></div>
+        </div>
+        <div class="gm-flight-row">
+          <div><div class="gm-f-label">귀국 · 8/30(일)</div><div class="gm-f-port">GUM</div><div class="gm-f-time">17:20</div></div>
+          <div class="gm-f-mid"><div class="gm-f-no">KE 0416</div><div class="gm-f-line"></div><div class="gm-f-note">당일 도착</div></div>
+          <div><div class="gm-f-label">인천 도착</div><div class="gm-f-port">ICN</div><div class="gm-f-time">21:00</div></div>
+        </div>
+      </div>
+      <div class="gm-flight-foot">📝 <b>전자여행허가(ESTA / 괌-CNMI 비자면제)</b> — 괌은 미국령으로 입국 시 전자여행허가가 필요합니다. 신청 관련 사항은 <b>인카블루투어에서 안내</b>드립니다.</div>
+    </div>
+
+    <div class="gm-banner">⭐ 공항 미팅 없이 <b>개별 수속으로 진행</b>됩니다. 대한항공은 <b>인천공항 제2터미널</b>이니 꼭 확인해주세요! ⭐</div>
+  </section>
+
+  <!-- 일자별 일정 (CSS 라디오 탭) -->
+  <section class="gm-sec">
+    <h2 class="gm-sec-title">일자별 일정</h2>
+    <div class="gm-days">
+      <input type="radio" name="gmday" id="gm-d1" checked>
+      <input type="radio" name="gmday" id="gm-d2">
+      <input type="radio" name="gmday" id="gm-d3">
+      <input type="radio" name="gmday" id="gm-d4">
+      <div class="gm-tabbar" style="grid-template-columns:repeat(4,1fr);">
+        <label for="gm-d1">제1일차<em>8/27(목) · 인천→괌</em></label>
+        <label for="gm-d2">제2일차<em>8/28(금) · 시내관광</em></label>
+        <label for="gm-d3">제3일차<em>8/29(토) · 리티디안</em></label>
+        <label for="gm-d4">제4일차<em>8/30(일) · 괌→인천</em></label>
+      </div>
+      <p class="gm-tab-hint">위의 버튼을 클릭하면 상세 일정이 나타납니다.</p>
+      <div class="gm-panel gm-p1">
+        <div class="gm-day">
+          <div class="gm-day-head"><h3>제1일차 · 8월 27일 (목)</h3><span>✈️ 출국 · 괌 도착</span></div>
+          <ul class="gm-meal"><li><b>조식</b>–</li><li><b>중식</b>–</li><li><b>석식</b>–</li></ul>
+          <div class="gm-tl">
+            <div class="gm-tl-item"><div class="gm-tl-time">07:30</div>
+              <h5>인천공항 제2터미널 개별 도착 (권장)</h5>
+              <p>공항 미팅 없이 개별 수속으로 진행됩니다. <span class="gm-em">⭐ 대한항공 = 제2터미널!</span> 출발 2시간 30분 전 도착을 권장드립니다.</p></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">10:05</div>
+              <h5>KE 0415 인천 출발</h5></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">15:35</div>
+              <h5>괌 국제공항 도착</h5>
+              <p>현지시간 기준 (한국보다 1시간 빠름) · 입국심사 후 가이드 미팅</p></div>
+            <div class="gm-tl-item"><div class="gm-tl-time"></div>
+              <h5>호텔로 이동 및 체크인</h5>
+              <p>가이드팁 포함 일정입니다.</p></div>
+          </div>
+          <div class="gm-hotel">🏨 두짓타니 괌 리조트<small>프리미어(Premier) 객실</small></div>
+          <p class="gm-day-note">* 상기 일정은 항공 및 현지 사정에 의해 변동될 수 있습니다 *</p>
+        </div>
+      </div>
+      <div class="gm-panel gm-p2">
+        <div class="gm-day">
+          <div class="gm-day-head"><h3>제2일차 · 8월 28일 (금)</h3><span>🏛️ 괌 시내관광 · 오후 자유</span></div>
+          <ul class="gm-meal"><li><b>조식</b>호텔식</li><li><b>중식</b>–</li><li><b>석식</b>–</li></ul>
+          <div class="gm-tl">
+            <div class="gm-tl-item"><div class="gm-tl-time"></div>
+              <h5>호텔 조식</h5></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">오전</div>
+              <h5>괌 시내관광</h5>
+              <p>가이드와 함께하는 반일 시내관광</p>
+              <ul class="gm-inc"><li>스페인광장 — 초콜렛 하우스가 있는 역사 깊은 명소</li><li>사랑의절벽 — '사랑의종'을 치러 오는 연인·부부 필수코스</li><li>아가나 — 맑은 바다와 시원한 바람을 한꺼번에</li></ul></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">오후</div>
+              <h5>자유시간</h5>
+              <p>호텔 부대시설 이용 (수영장 · 비치 등) · 하단 '괌 추천 스팟'을 참고해보세요!</p></div>
+          </div>
+          <div class="gm-hotel">🏨 두짓타니 괌 리조트<small>프리미어(Premier) 객실</small></div>
+          <p class="gm-day-note">* 상기 일정은 항공 및 현지 사정에 의해 변동될 수 있습니다 *</p>
+        </div>
+      </div>
+      <div class="gm-panel gm-p3">
+        <div class="gm-day">
+          <div class="gm-day-head"><h3>제3일차 · 8월 29일 (토)</h3><span>🏝️ 괌 리티디안 스타샌드 투어</span></div>
+          <ul class="gm-meal"><li><b>조식</b>호텔식</li><li><b>중식</b>BBQ</li><li><b>석식</b>–</li></ul>
+          <div class="gm-tl">
+            <div class="gm-tl-item"><div class="gm-tl-time"></div>
+              <h5>호텔 조식</h5></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">종일</div>
+              <h5>리티디안 스타샌드 투어 · 비치팩 + BBQ</h5>
+              <p>약 7시간 진행 (호텔 픽업 &amp; 드랍 포함) · 오전 &amp; 오후 투어</p>
+              <ul class="gm-inc"><li>프라이빗 비치 · 비치 카바나 이용</li><li>스노클링 (장비 무료)</li><li>비치해먹 · 파라솔 &amp; 선베드</li><li>카약 &amp; 스탠드보드</li><li>KIDS PLAY GROUND 비치산책 (별모래찾기 &amp; 소라게잡기)</li><li>바다열대어 낚시</li><li>Lunch 포함 — 스페어립 · 소세지 · 옥수수 · 밥</li></ul></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">저녁</div>
+              <h5>호텔 복귀 후 자유시간</h5>
+              <p>하단 '괌 추천 스팟'을 참고해보세요!</p></div>
+          </div>
+          <div class="gm-hotel">🏨 두짓타니 괌 리조트<small>프리미어(Premier) 객실</small></div>
+          <p class="gm-day-note">* 상기 일정은 항공 및 현지 사정에 의해 변동될 수 있습니다 *</p>
+        </div>
+      </div>
+      <div class="gm-panel gm-p4">
+        <div class="gm-day">
+          <div class="gm-day-head"><h3>제4일차 · 8월 30일 (일)</h3><span>🛫 괌 출발 · 귀국</span></div>
+          <ul class="gm-meal"><li><b>조식</b>호텔식</li><li><b>중식</b>–</li></ul>
+          <div class="gm-tl">
+            <div class="gm-tl-item"><div class="gm-tl-time"></div>
+              <h5>호텔 조식 후 체크아웃</h5></div>
+            <div class="gm-tl-item"><div class="gm-tl-time"></div>
+              <h5>가이드 샌딩 · 공항으로 이동</h5></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">17:20</div>
+              <h5>KE 0416 괌 출발</h5></div>
+            <div class="gm-tl-item"><div class="gm-tl-time">21:00</div>
+              <h5>인천국제공항 도착</h5>
+              <p>입국 후 해산 · 안녕히 가십시오 :)</p></div>
+          </div>
+          <p class="gm-day-note">* 상기 일정은 항공 및 현지 사정에 의해 변동될 수 있습니다 *</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 여행 준비 필수 사항 (탭) -->
+  <section class="gm-sec">
+    <h2 class="gm-sec-title">여행 준비 필수 사항</h2>
+    <div class="gm-prep">
+      <input type="radio" name="gmprep" id="gm-t1" checked>
+      <input type="radio" name="gmprep" id="gm-t2">
+      <input type="radio" name="gmprep" id="gm-t3">
+      <input type="radio" name="gmprep" id="gm-t4">
+      <div class="gm-tabbar">
+        <label for="gm-t1">✈️ 공항 이용<em>미팅 없음 · T2 체크</em></label>
+        <label for="gm-t2">🎒 준비물<em>옷차림 · 환전</em></label>
+        <label for="gm-t3">🧳 수하물<em>반입 규정</em></label>
+        <label for="gm-t4">🛂 입국 유의<em>괌 · 미국령</em></label>
+      </div>
+      <p class="gm-tab-hint">위의 버튼을 클릭하면 상세 내용이 나타납니다.</p>
+      <div class="gm-panel gm-q1">
+        <div class="gm-card">
+          <h4>✈️ 공항 이용 안내</h4>
+          <div class="gm-items">
+            <div class="gm-item"><div class="gm-item-ico">🙅</div>
+              <div><h6>공항 미팅 없음 · 개별 진행</h6><p>이번 일정은 <b>공항 미팅 없이 개별 수속</b>으로 진행됩니다. 여권을 지참하시고 대한항공 카운터에서 직접 체크인해주세요.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">2️⃣</div>
+              <div><h6>대한항공 = 인천공항 제2터미널</h6><p><span class="gm-em">⭐ 대한항공은 제1터미널이 아닌 제2터미널에서 출발합니다!</span> 터미널을 잘못 가시면 이동에 20분 이상 소요되니 출발 전 꼭 확인해주세요.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">🕒</div>
+              <div><h6>권장 도착 시간</h6><p>출발 <b>2시간 30분 전(오전 7:30 전후)</b> 공항 도착을 권장드립니다. 성수기에는 수속 대기가 길어질 수 있습니다.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">🤝</div>
+              <div><h6>현지 가이드 미팅</h6><p>괌 공항 도착 후 <b>입국심사를 마치고 나오시면 가이드가 미팅</b>합니다. 가이드팁은 포함되어 있습니다.</p></div></div>
+          </div>
+          <div class="gm-tip">💡 인천공항 제2터미널은 <b>대한항공 전용 체크인 카운터</b>가 3층 출국장에 있습니다. 공항철도 · 리무진 이용 시 '제2터미널' 하차를 꼭 확인해주세요.</div>
+        </div>
+      </div>
+      <div class="gm-panel gm-q2">
+        <div class="gm-card">
+          <h4>🎒 준비물 및 옷차림</h4>
+          <div class="gm-items gm-2col">
+            <div class="gm-item"><div class="gm-item-ico">🛂</div>
+              <div><h6>여권</h6><p>유효기간 <b>6개월 이상</b> 필수 소지</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">🎫</div>
+              <div><h6>전자여행허가</h6><p>괌은 미국령으로 <b>ESTA</b>(90일) 또는 <b>괌-CNMI 비자면제(45일)</b> 대상입니다. 신청 방식은 인카블루투어에서 별도 안내드립니다.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">🔌</div>
+              <div><h6>전압</h6><p>괌은 <b>110~120V</b>로 한국(220V)과 다릅니다. <span class="gm-em">변환 플러그(돼지코) 필수 지참!</span> 멀티탭도 함께 챙기시면 편리합니다.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">📶</div>
+              <div><h6>인터넷</h6><p>호텔 와이파이는 가능하지만 외부에서는 사용이 어렵습니다. <b>로밍 · 유심(eSIM) · 와이파이 도시락</b> 등을 미리 준비해주세요.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">💵</div>
+              <div><h6>환전 · 팁</h6><p>괌은 <b>미국 달러(USD)</b>를 사용합니다. 카드 사용이 보편적이나 <b>팁 문화</b>가 있으니 1달러권 등 소액 현금을 준비해주세요. 상단의 실시간 환율을 참고하세요.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">🕐</div>
+              <div><h6>시차</h6><p>괌은 한국보다 <b>1시간 빠릅니다.</b> (한국 12:00 = 괌 13:00) 시차 적응 부담이 거의 없습니다.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">👕</div>
+              <div><h6>옷차림</h6><p>8월의 괌은 <b>고온다습(낮 최고 30℃ 내외)</b>하며 스콜성 소나기가 잦습니다. 가벼운 여름옷과 얇은 겉옷을 준비해주세요.</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">🩱</div>
+              <div><h6>물놀이 용품</h6><p>리티디안 비치 투어를 위해 <b>수영복 · 래시가드 · 아쿠아슈즈 · 자외선 차단제</b>를 꼭 챙겨주세요. 방수팩도 유용합니다.</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="gm-panel gm-q3">
+        <div class="gm-card">
+          <h4>🧳 항공 수하물 · 반입 규정 (대한항공 일반석)</h4>
+          <table class="gm-table"><tr><th>위탁 수하물</th><td>1인 <b>23kg 이내</b> (괌 노선 무료 허용 개수는 발권 조건에 따라 상이 — 확정 후 안내)</td></tr><tr><th>기내 반입</th><td>1인 <b>10kg 이내</b> (1개)</td></tr><tr><th>└ 액체류</th><td>용기당 100ml 이하 · 1L 투명 지퍼백 1개 (1인 1개)</td></tr><tr><th>└ 보조배터리</th><td><b>위탁 불가 · 반드시 기내 휴대</b> (아래 상세 참고)</td></tr></table>
+          <div class="gm-items">
+            <div class="gm-item"><div class="gm-item-ico">🔋</div>
+              <div><h6>보조배터리</h6><p>위탁 불가, <span class="gm-em">반드시 기내 휴대.</span> 100Wh(약 2만mAh) 이하 최대 5개 / 100~160Wh(3만mAh급) 승인 후 2개 / 160Wh 초과 반입 금지. 단자를 <b>절연테이프 처리</b>하거나 <b>1개당 투명 지퍼백</b>에 넣어 직접 휴대해야 하며, 기내 선반 보관 · 충전은 금지됩니다. (앞좌석 주머니 등에 소지)</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">💇</div>
+              <div><h6>고데기</h6><p>배터리 내장형은 위탁/소지 모두 제한될 수 있습니다. 무선 고데기(다이슨 포함)는 <b>대한항공에 사전 문의</b>하여 가능 여부를 꼭 확인해주세요. (대한항공 1588-2000)</p></div></div>
+            <div class="gm-item"><div class="gm-item-ico">🔥</div>
+              <div><h6>라이터</h6><p>1인 1개만 기내 휴대 가능합니다.</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="gm-panel gm-q4">
+        <div class="gm-card">
+          <h4>🛂 괌(미국) 입국 유의사항</h4>
+          <table class="gm-table"><tr><th>입국심사</th><td>미국령으로 입국 시 <b>지문 · 사진 촬영 심사</b>가 진행됩니다</td></tr><tr><th>현금</th><td>미화 <b>10,000달러 초과</b> 시 세관 신고</td></tr><tr><th>주류</th><td><b>만 21세 이상</b>만 반입 · 구매 가능</td></tr><tr><th>검역</th><td><b>육류 · 과일 · 씨앗류 반입 금지</b> (육류 성분 포함 식품 주의)</td></tr><tr><th>음주 · 흡연</th><td>괌의 음주 · 흡연 가능 연령은 <b>만 21세</b>이며, 해변 · 공공장소 음주는 제한됩니다</td></tr></table>
+          <div class="gm-warn">🚫 <b>검역 주의!</b> 소시지 · 육포 · 컵라면(육류 스프) 등 육류 성분 식품은 반입 시 <b>압수 · 벌금</b> 대상이 될 수 있습니다. 세부 규정은 변동될 수 있으니 출발 전 다시 확인해주세요.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 괌 추천 스팟 (탭) -->
+  <section class="gm-sec">
+    <h2 class="gm-sec-title">🌴 괌 추천 스팟</h2>
+    <div class="gm-spot-tabs">
+      <input type="radio" name="gmspot" id="gm-s1" checked>
+      <input type="radio" name="gmspot" id="gm-s2">
+      <input type="radio" name="gmspot" id="gm-s3">
+      <div class="gm-tabbar">
+        <label for="gm-s1">🛍️ 쇼핑<em>5곳</em></label>
+        <label for="gm-s2">🍽️ 맛집 · 카페<em>5곳</em></label>
+        <label for="gm-s3">🎯 선택관광<em>가이드 문의</em></label>
+      </div>
+      <p class="gm-tab-hint">위의 버튼을 클릭하면 상세 내용이 나타납니다. 카드를 누르면 구글 지도로 연결됩니다.</p>
+      <div class="gm-panel gm-sp1">
+        <div class="gm-spots">
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Village%20of%20Donki%20Guam%20Tamuning" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>빌리지 오브 돈키 (돈키호테)</h5><small>Village of Donki · 타무닝</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p><b>일본 돈키호테의 괌 대형 매장.</b> 일본 식료품 · 캐릭터 잡화 · 괌 한정 기념품 · 푸드코트까지 한곳에. 늦은 밤까지 영업해 일정 후 들르기 좋아요.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Guam%20Premier%20Outlets" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>괌 프리미어 아울렛 (GPO)</h5><small>Guam Premier Outlets · 타무닝</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p>로스(ROSS) 등 <b>미국 브랜드를 저렴하게</b> 살 수 있는 아울렛. 푸드코트와 영화관도 함께 있어요.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Micronesia%20Mall%20Guam" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>마이크로네시아 몰</h5><small>Micronesia Mall · 데데도</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p><b>괌 최대 규모 쇼핑몰.</b> 의류 · 잡화 · 푸드코트에 실내 놀이공원까지 있어 가족 단위로 즐기기 좋습니다.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Kmart%20Guam%20Tamuning" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>K마트</h5><small>Kmart · 타무닝</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p>기념품 · 초콜릿 · 간식 쇼핑의 정석. <b>대용량 미국 마트</b>라 선물 대량 구매에 제격이에요.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=ABC%20Store%20Tumon%20Guam" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>ABC 스토어</h5><small>ABC Store · 투몬 곳곳</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p>투몬 중심가 곳곳에 있는 편의점형 매장. <b>간식 · 음료 · 물놀이 용품 · 소소한 기념품</b>을 사기 편해요. 호텔에서 도보 이용 가능.</p></a>
+        </div>
+      </div>
+      <div class="gm-panel gm-sp2">
+        <div class="gm-spots">
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Proa%20Restaurant%20Tumon%20Guam" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>프로아</h5><small>Proa · 투몬</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p>괌 대표 <b>차모로 전통요리</b> 맛집. BBQ 콤보가 인기 메뉴로, 식사 시간대 대기가 길어 <b>예약 추천</b>.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Beachin%20Shrimp%20Tumon%20Guam" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>비치인 쉬림프</h5><small>Beachin' Shrimp · 투몬</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p><b>새우요리 전문점.</b> 갈릭버터 쉬림프 · 코코넛 쉬림프가 대표 메뉴. 투몬 중심가라 접근성이 좋아요.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Eggs%20n%20Things%20Guam%20Tumon" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>에그앤띵스</h5><small>Eggs 'n Things · 투몬</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p>하와이에서 온 <b>브런치 · 팬케이크</b> 맛집. 휘핑크림 팬케이크가 시그니처로 아침 · 브런치에 좋아요.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Capricciosa%20Guam%20Tumon" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>카프리초사</h5><small>Capricciosa · 투몬</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p>푸짐한 양의 <b>이탈리안 패밀리 레스토랑.</b> 파스타 · 피자를 나눠 먹기 좋아 가족 · 일행 식사에 알맞아요.</p></a>
+          <a class="gm-spot" href="https://www.google.com/maps/search/?api=1&query=Jamaican%20Grill%20Tumon%20Guam" target="_blank" rel="noopener">
+            <div class="gm-spot-head"><h5>자메이칸 그릴</h5><small>Jamaican Grill · 투몬</small></div>
+            <span class="gm-spot-map">지도 ›</span>
+            <p><b>저크치킨 · BBQ 립</b> 전문점. 캐주얼한 분위기에 가성비가 좋아 현지인 · 관광객 모두에게 인기.</p></a>
+        </div>
+      </div>
+      <div class="gm-panel gm-sp3">
+        <div class="gm-opt-banner">🎯 선택관광은 <b>현지 가이드에게 문의 · 신청</b>하실 수 있습니다. (요금 별도 · 현지 사정에 따라 운영 여부 변동 가능)</div>
+        <div class="gm-opts">
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>돌핀 크루즈</h5><small>Dolphin Watching</small></div>
+            <p>배를 타고 나가 <b>야생 돌고래</b>를 관찰하는 괌 대표 투어. 스노클링이 포함되는 코스도 있어 가족 단위에게 인기예요.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>정글 리버 크루즈</h5><small>Valley of the Latte</small></div>
+            <p>괌 남부 <b>탈로포포 강</b>을 따라 정글 속을 유람하며 차모로 전통문화를 체험하는 크루즈 투어.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>씨워커 (아쿠아 워크)</h5><small>Sea Walker</small></div>
+            <p>헬멧을 쓰고 <b>바닷속을 걸으며</b> 열대어를 만나는 체험. 수영을 못해도 참여할 수 있어요.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>파라세일링</h5><small>Parasailing</small></div>
+            <p>보트에 매달려 하늘로 떠올라 <b>투몬의 에메랄드빛 바다를 한눈에</b> 내려다보는 액티비티.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>마린 액티비티 팩</h5><small>Jet Ski · Banana Boat</small></div>
+            <p><b>제트스키 · 바나나보트</b> 등 해양 스포츠를 묶어서 즐기는 패키지. 구성은 현지에서 선택 가능합니다.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>선셋 디너 크루즈</h5><small>Sunset Dinner Cruise</small></div>
+            <p>바다 위에서 <b>노을과 함께 즐기는 디너</b>. 공연이 함께하는 코스도 있어 기념일 · 커플에게 추천.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>실탄 사격 체험</h5><small>Shooting Range</small></div>
+            <p>안전 교육 후 전문 강사와 함께하는 <b>실탄 사격</b>. 투몬 중심가에 사격장이 있어 접근이 쉬워요.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>스카이다이빙</h5><small>Skydive Guam</small></div>
+            <p>괌 상공에서 뛰어내려 <b>섬 전체와 산호빛 바다</b>를 내려다보는 짜릿한 체험. 탠덤 방식으로 초보자도 가능.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>괌 남부투어</h5><small>South Island Tour</small></div>
+            <p>세티만 전망대 · 이나라한 자연풀장 등 <b>때묻지 않은 괌 남부의 풍경</b>을 둘러보는 반일 투어.</p></div>
+          <div class="gm-opt">
+            <span class="gm-opt-badge">가이드 문의</span>
+            <div class="gm-opt-head"><h5>골프 라운딩</h5><small>Golf</small></div>
+            <p>바다를 낀 리조트 코스에서 즐기는 <b>남태평양 라운딩</b>. 클럽 대여 포함 여부 등은 가이드에게 문의해주세요.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gm-tip">🧭 <b>이용 팁</b> — 두짓타니 리조트는 투몬 중심에 있어 ABC스토어 · 투몬 맛집들은 도보 이동이 가능합니다. 돈키 · GPO · K마트는 택시(약 5~10분) 이용을 추천드리며, 식당 이용 시 <b>팁(15~20%)</b>을 잊지 마세요. ※ 영업시간 · 위치는 변동될 수 있으니 방문 전 지도에서 확인해주세요.</div>
+  </section>
+
+  <!-- 카카오톡 문의 -->
+  <div class="gm-cta">
+    <h3>궁금한 점이 있으신가요?</h3>
+    <p>여행 준비부터 현지 일정까지, 무엇이든 편하게 물어보세요.</p>
+    <a class="gm-kakao" href="https://pf.kakao.com/_xhqNhX" target="_blank" rel="noopener">💬 카카오톡 문의하기</a>
+    <small>인카블루투어 카카오톡 채널로 연결됩니다 · ☎ 02-442-3495</small>
+  </div>
+
+  <!-- 푸터 -->
+  <footer class="gm-footer gm-bleed">
+    <b>인카블루투어 괌 여행</b><br>
+    <span class="gm-slogan">인생 여행의 카운슬러 · 인카블루투어</span><br>
+    ☎ 02-442-3495 · www.icbt.co.kr
+    <span class="gm-copy">Copyright © 2026 INCAR BLUE TOUR. All Rights Reserved.</span>
+  </footer>
+
+</div>
+
+
+<!-- 실시간 시계 · 날씨 · 환율 (깃허브 페이지 등 JS 지원 호스팅에서 작동 / 어딩 버전에는 없음) -->
+<script>
+(function(){
+  var tk=document.getElementById('gm-time-kr'), tg=document.getElementById('gm-time-gu'),
+      dk=document.getElementById('gm-date-kr'), dg=document.getElementById('gm-date-gu');
+  function fmt(tz){var n=new Date();return{t:n.toLocaleTimeString('ko-KR',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}),d:n.toLocaleDateString('ko-KR',{timeZone:tz,month:'long',day:'numeric',weekday:'short'})};}
+  function tick(){
+    var kr=fmt('Asia/Seoul'), lc=fmt('Pacific/Guam');
+    if(tk){tk.textContent=kr.t; dk.textContent=kr.d+' · 대한민국';}
+    if(tg){tg.textContent=lc.t; dg.textContent=lc.d+' · 괌 현지';}
+  }
+  if(tk||tg){tick(); setInterval(tick,1000);}
+
+  function wxIcon(c){
+    if(c===0)return['\u2600\uFE0F','맑음'];
+    if(c<=2)return['\uD83C\uDF24\uFE0F','대체로 맑음'];
+    if(c===3)return['\u2601\uFE0F','흐림'];
+    if(c<=48)return['\uD83C\uDF2B\uFE0F','안개'];
+    if(c<=57)return['\uD83C\uDF26\uFE0F','이슬비'];
+    if(c<=67)return['\uD83C\uDF27\uFE0F','비'];
+    if(c<=77)return['\uD83C\uDF28\uFE0F','눈'];
+    if(c<=82)return['\uD83C\uDF27\uFE0F','소나기'];
+    if(c<=86)return['\uD83C\uDF28\uFE0F','눈'];
+    return['\u26C8\uFE0F','뇌우'];
+  }
+  var wI=document.getElementById('gm-wx-ico'), wM=document.getElementById('gm-wx-main'), wS=document.getElementById('gm-wx-sub');
+  if(wM){
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=13.51&longitude=144.8&current_weather=true')
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var cw=j.current_weather; if(!cw)return;
+        var ic=wxIcon(cw.weathercode);
+        wI.textContent=ic[0];
+        wM.textContent='괌 '+Math.round(cw.temperature)+'\u2103 · '+ic[1];
+        wS.textContent='투몬 현재 날씨 · 탭하여 상세 보기 ›';
+      }).catch(function(){});
+  }
+
+  var fM=document.getElementById('gm-fx-main'), fS=document.getElementById('gm-fx-sub');
+  function setFx(v){
+    fM.textContent='1 USD ≈ '+Math.round(v).toLocaleString('ko-KR')+'원';
+    fS.textContent='참고 시세 · 탭하면 하나은행 고시환율 ›';
+  }
+  if(fM){
+    fetch('https://api.frankfurter.app/latest?from=USD&to=KRW')
+      .then(function(r){return r.json();})
+      .then(function(j){ if(j&&j.rates&&j.rates.KRW) setFx(j.rates.KRW); else throw 0; })
+      .catch(function(){
+        fetch('https://open.er-api.com/v6/latest/USD')
+          .then(function(r){return r.json();})
+          .then(function(j){ if(j&&j.rates&&j.rates.KRW) setFx(j.rates.KRW); })
+          .catch(function(){});
+      });
+  }
+})();
+</script>
+</body>
+</html>
